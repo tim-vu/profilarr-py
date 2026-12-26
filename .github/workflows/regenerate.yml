@@ -1,0 +1,45 @@
+name: Regenerate
+
+# Commits the regenerated client to Renovate branches.
+on:
+  pull_request:
+    paths:
+      - versions.env
+      - scripts/**
+      - generate.sh
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  regenerate:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'renovate/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: ./generate.sh
+      # Pushes with GITHUB_TOKEN do not trigger CI.
+      - run: pip install . pytest
+      - run: scripts/with-profilarr.sh pytest -v tests
+      - name: Commit regenerated client
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Client already up to date"
+            exit 0
+          fi
+          source versions.env
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore(deps): regenerate client for Profilarr ${PROFILARR_VERSION}"
+          git push

@@ -1,0 +1,30 @@
+instances:
+  get:
+    operationId: listArrInstances
+    summary: List Arr Instances
+    description: |
+      Returns all Arr instances (Radarr/Sonarr) with secrets stripped.
+
+      **Use cases:**
+      - Dashboard widgets showing connected instances
+
+      **Behavior:**
+      - Returns an empty array if no instances are connected
+    tags:
+      - Arr
+    x-permission: read
+    responses:
+      '200':
+        description: List of Arr instances
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '../schemas/status.yaml#/StatusArr'
+      '401':
+        description: Not authenticated
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/common.yaml#/ErrorResponse'

@@ -1,0 +1,31 @@
+StatusArr:
+  type: object
+  required:
+    - id
+    - sync
+    - drift
+  properties:
+    id:
+      type: integer
+      description: Arr instance ID
+    sync:
+      $ref: '#/StatusArrSync'
+    drift:
+      oneOf:
+        - $ref: '#/StatusArrDrift'
+        - type: 'null'
+      description: Drift detection result (null until implemented)
+
+StatusArrSync:
+  type: object
+  properties:
+    lastSyncedAt:
+      type: string
+      format: date-time
+      nullable: true
+
+StatusArrDrift:
+  type: object
+  properties:
+    detected:
+      type: boolean

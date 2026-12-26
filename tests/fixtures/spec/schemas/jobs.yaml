@@ -1,0 +1,16 @@
+JobRunResult:
+  type: object
+  required:
+    - status
+    - output
+  properties:
+    status:
+      type: string
+      enum:
+        - success
+        - failure
+      description: Outcome of the job execution
+    output:
+      type: string
+      nullable: true
+      description: Human-readable output from the handler

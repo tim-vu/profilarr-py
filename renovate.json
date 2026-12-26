@@ -1,0 +1,85 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "enabledManagers": [
+    "custom.regex",
+    "github-actions"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "openapi-generator",
+      "managerFilePatterns": [
+        "/^versions\\.env$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\nGENERATOR_VERSION=(?<currentValue>\\S+)"
+      ]
+    },
+    {
+      "customType": "regex",
+      "description": "Profilarr image",
+      "managerFilePatterns": [
+        "/^versions\\.env$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\nPROFILARR_VERSION=(?<currentValue>\\S+)\\nPROFILARR_DIGEST=(?<currentDigest>sha256:[a-f0-9]+)"
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Python versions in CI",
+      "matchDepNames": [
+        "python"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "No release for tooling updates",
+      "matchManagers": [
+        "custom.regex",
+        "github-actions"
+      ],
+      "semanticCommitType": "chore",
+      "semanticCommitScope": "deps"
+    },
+    {
+      "description": "A Profilarr release is a package release",
+      "matchDepNames": [
+        "ghcr.io/dictionarry-hub/profilarr"
+      ],
+      "semanticCommitType": "feat",
+      "semanticCommitScope": null,
+      "commitMessageTopic": "Profilarr",
+      "commitBody": "Release-As: {{{newValue}}}",
+      "prBodyNotes": [
+        "Merge with **rebase** (or a merge commit) so the `Release-As:` footer reaches `main`; a squash merge drops it."
+      ]
+    },
+    {
+      "description": "Ignore rebuilds of the same Profilarr version",
+      "matchDepNames": [
+        "ghcr.io/dictionarry-hub/profilarr"
+      ],
+      "matchUpdateTypes": [
+        "digest"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Automerge non-major GitHub Actions updates",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
+      "automerge": true
+    }
+  ]
+}
